@@ -242,7 +242,7 @@ class Search
      */
     private function updateRegex()
     {
-        $search = preg_quote($this->regex_search_terms);
+        $search = preg_quote($this->regex_search_terms, '~');
         if ($this->regex_entire_string) {
             $search = "^{$search}$";
         }
@@ -340,11 +340,12 @@ class Search
     public function grep($source_strings, $flat = true)
     {
         if ($flat) {
-            return preg_grep($this->getRegex(), $source_strings);
+            // preg_grep() returns false on failure, e.g. for invalid UTF-8
+            return preg_grep($this->getRegex(), $source_strings) ?: [];
         } else {
             $results = [];
             foreach ($source_strings as $repo => $strings) {
-                $results[$repo] = preg_grep($this->getRegex(), $strings);
+                $results[$repo] = preg_grep($this->getRegex(), $strings) ?: [];
             }
 
             return $results;

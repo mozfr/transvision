@@ -220,4 +220,21 @@ class SearchTest extends TestCase
         $this->assertSame($obj->getLocale('target'), 'fr');
         $this->assertSame($obj->getLocale('extra'), '');
     }
+
+    public function testRegexDelimiterInSearchTerms()
+    {
+        $obj = new Search();
+        $obj->setSearchTerms('has~tilde');
+        $this->assertSame($obj->getRegex(), '~has\~tilde~iu');
+        $this->assertSame($obj->grep(['has~tilde', 'other']), ['has~tilde']);
+    }
+
+    public function testGrepInvalidUTF8()
+    {
+        $obj = new Search();
+        $obj->setSearchTerms("foo\xff");
+        // Suppress the expected preg_grep() warnings
+        $this->assertSame(@$obj->grep(['foo']), []);
+        $this->assertSame(@$obj->grep(['test_repo' => ['foo']], false), ['test_repo' => []]);
+    }
 }

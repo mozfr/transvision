@@ -671,9 +671,10 @@ class ShowResults
      */
     public static function searchEntities($source_strings, $regex, $flat = false)
     {
+        // preg_grep() returns false on failure, e.g. for invalid UTF-8
         if ($flat) {
             // Search through the full entity ID
-            $entities = preg_grep($regex, array_keys($source_strings));
+            $entities = preg_grep($regex, array_keys($source_strings)) ?: [];
 
             /*
                 If there are no results, search also through the entity names.
@@ -685,14 +686,14 @@ class ShowResults
                 foreach ($source_strings as $entity => $translation) {
                     $entity_names[$entity] = explode(':', $entity)[1];
                 }
-                $entities = preg_grep($regex, $entity_names);
+                $entities = preg_grep($regex, $entity_names) ?: [];
                 $entities = array_keys($entities);
             }
         } else {
             $entities = [];
             foreach ($source_strings as $repo => $repo_strings) {
                 // Search through the full entity ID
-                $repo_entities = preg_grep($regex, array_keys($repo_strings));
+                $repo_entities = preg_grep($regex, array_keys($repo_strings)) ?: [];
 
                 /*
                     If there are no results, search also through the entity names.
@@ -704,7 +705,7 @@ class ShowResults
                     foreach ($repo_strings as $entity => $translation) {
                         $entity_names[$entity] = explode(':', $entity)[1];
                     }
-                    $repo_entities = preg_grep($regex, $entity_names);
+                    $repo_entities = preg_grep($regex, $entity_names) ?: [];
                     $repo_entities = array_keys($repo_entities);
                 }
 
