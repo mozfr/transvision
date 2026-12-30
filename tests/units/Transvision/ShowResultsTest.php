@@ -351,6 +351,15 @@ class ShowResultsTest extends TestCase
             ->assertEqualsCanonicalizing($obj->searchEntities($a, $b, $c), $d);
     }
 
+    public function testSearchEntitiesInvalidUTF8()
+    {
+        $obj = new ShowResults();
+        $strings = ['test.ftl:foobar' => 'test'];
+        // Suppress the expected preg_grep() warnings
+        $this->assertSame(@$obj->searchEntities(['test_repo' => $strings], "~foo\xff~iu"), []);
+        $this->assertSame(@$obj->searchEntities($strings, "~foo\xff~iu", true), []);
+    }
+
     public function testGetSuggestionsResults()
     {
         $obj = new ShowResults();
